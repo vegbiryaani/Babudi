@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drashti, Be My Valentine?</title>
+
+  <style>
+    :root {
+      --bg1: #ffdde1;
+      --bg2: #ee9ca7;
+      --card: rgba(255, 255, 255, 0.86);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.14);
+      --text: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, var(--bg1), var(--bg2));
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    /* Falling petals */
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -60px;
+      font-size: 22px;
+      opacity: 0.95;
+      animation: fall linear forwards;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.10));
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(var(--x), -60px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--x), 110vh, 0) rotate(var(--r));
+        opacity: 0;
+      }
+    }
+
+    /* Main card */
+    .card {
+      width: min(560px, 94vw);
+      padding: 26px 18px;
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 5.4vw, 38px);
+      line-height: 1.15;
+    }
+
+    .romantic {
+      font-size: 15.5px;
+      opacity: 0.92;
+      margin: 0 auto 18px;
+      line-height: 1.65;
+      max-width: 46ch;
+    }
+
+    .romantic p {
+      margin: 8px 0;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .stage {
+      position: relative;
+      height: 150px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 0;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+      min-width: 140px;
+    }
+
+    #yesBtn {
+      background: #22c55e;
+      color: white;
+    }
+
+    #noBtn {
+      background: #ef4444;
+      color: white;
+      position: absolute;
+      left: 62%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+    }
+
+    .result {
+      display: none;
+      margin-top: 14px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 30;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-card {
+      width: min(620px, 94vw);
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 26px;
+      box-shadow: 0 22px 80px rgba(0, 0, 0, 0.25);
+      padding: 18px 16px;
+      text-align: left;
+      position: relative;
+    }
+
+    .modal-card h3 {
+      margin: 6px 0 10px;
+      font-size: 20px;
+    }
+
+    .letter {
+      font-size: 15.5px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn.secondary {
+      background: #111827;
+      color: white;
+    }
+
+    .close-x {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      font-size: 18px;
+      background: rgba(17, 24, 39, 0.08);
+    }
+
+    /* Mobile */
+    @media (max-width: 420px) {
+      .btn {
+        width: 100%;
+      }
+      .stage {
+        height: 170px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Petals -->
+  <div class="petal-layer" id="petalLayer"></div>
+
+  <!-- Main Card -->
+  <div class="card">
+    <h1>Drashti Vora, Will You Be My Valentine? 💘</h1>
+
+    <div class="romantic">
+      <p>Drashti, you’re the sweetest part of my day and the calm in my chaos.</p>
+      <p>Every moment with you feels like a love story I never want to end… so I have one question 💖</p>
+    </div>
+
+    <div class="buttons">
+      <button class="btn" id="yesBtn">Yes 💖</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <button class="btn" id="noBtn">No 😶</button>
+    </div>
+
+    <div class="result" id="result">
+      YAYYY Drashti!! 💞 My Valentine is officially the prettiest one ever 🥰🌸
+    </div>
+  </div>
+
+  <!-- Love Letter Modal -->
+  <div class="modal" id="loveModal">
+    <div class="modal-card">
+      <button class="close-x" id="closeModalX">✕</button>
+
+      <h3>A little love letter for Babudi 💌</h3>
+
+      <p class="letter" id="loveLetter"></p>
+
+      <div class="modal-actions">
+        <button class="btn secondary" id="closeModalBtn">Okayyy 🥹💖</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const result = document.getElementById("result");
+
+    const petalLayer = document.getElementById("petalLayer");
+
+    const loveModal = document.getElementById("loveModal");
+    const loveLetterEl = document.getElementById("loveLetter");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const closeModalX = document.getElementById("closeModalX");
+
+    /* Runaway No button */
+    function moveNoButton() {
+      const stageRect = stage.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = stageRect.width - btnRect.width - 10;
+      const maxY = stageRect.height - btnRect.height - 10;
+
+      noBtn.style.left = Math.random() * maxX + "px";
+      noBtn.style.top = Math.random() * maxY + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("mousemove", moveNoButton);
+
+    /* Petals falling */
+    const petals = ["🌸", "💮", "🌷", "🌺"];
+
+    function spawnPetal(boost = false) {
+      const p = document.createElement("div");
+      p.className = "petal";
+      p.textContent = petals[Math.floor(Math.random() * petals.length)];
+
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+
+      const dur = boost ? 3 : (4 + Math.random() * 4);
+      p.style.animationDuration = dur + "s";
+
+      petalLayer.appendChild(p);
+      setTimeout(() => p.remove(), dur * 1000);
+    }
+
+    setInterval(() => spawnPetal(false), 260);
+
+    /* Typing Animation */
+    function typeText(text) {
+      loveLetterEl.innerHTML = "";
+      let i = 0;
+
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      cursor.textContent = "▍";
+
+      const timer = setInterval(() => {
+        loveLetterEl.textContent = text.slice(0, i);
+        loveLetterEl.appendChild(cursor);
+        i++;
+
+        if (i > text.length) {
+          clearInterval(timer);
+          setTimeout(() => cursor.remove(), 900);
+        }
+      }, 18);
+    }
+
+    function openLoveModal() {
+      const letter =
+`Drashti,
+
+I don’t know how you do it, but you make ordinary days feel special.
+You’re my favorite thought, my comfort place, and honestly…
+the best thing my heart has ever decided to like—A LOT.
+
+And every time you call me "Virudi"…
+I swear my heart just melts a little more.
+
+So yes, this is me asking properly:
+Will you be my Valentine? 💖🌸
+
+Yours always,
+Virudi ❤️
+
+(P.S. Babudi, you’re my forever favorite)`;
+
+      loveModal.style.display = "grid";
+      typeText(letter);
+    }
+
+    function closeLoveModal() {
+      loveModal.style.display = "none";
+    }
+
+    closeModalBtn.addEventListener("click", closeLoveModal);
+    closeModalX.addEventListener("click", closeLoveModal);
+
+    /* Yes button */
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      yesBtn.textContent = "YESSS 💘";
+
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => spawnPetal(true), i * 45);
+      }
+
+      openLoveModal();
+    });
+
+    moveNoButton();
+  </script>
+
+</body>
+</html>
